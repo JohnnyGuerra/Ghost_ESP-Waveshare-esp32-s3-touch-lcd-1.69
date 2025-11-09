@@ -1,3 +1,7 @@
+#include "pmu.h"
+#include "display.h"
+#include "touch.h"
+#include "sensors.h"
 #include "core/commandline.h"
 #include "core/serial_manager.h"
 #include "core/system_manager.h"
@@ -17,12 +21,17 @@
 #endif
 
 #ifdef CONFIG_WITH_SCREEN
-#include "managers/views/splash_screen.h"
+#include "managers/views/smartwatch_screen.h"
 #endif
 
 int ieee80211_raw_frame_sanity_check(int32_t arg, int32_t arg2, int32_t arg3) { return 0; }
 
 void app_main(void) {
+    // Initialize new hardware drivers
+    pmu_init();
+    sensors_init();
+    // display_init() and touch_init() are called from display_manager
+
     serial_manager_init();
     wifi_manager_init();
 #ifndef CONFIG_IDF_TARGET_ESP32S2
@@ -68,7 +77,8 @@ void app_main(void) {
 #endif
 
     display_manager_init();
-    display_manager_switch_view(&splash_view);
+    smartwatch_screen_init();
+    display_manager_switch_view(&smartwatch_screen);
 #endif
 
 #ifdef CONFIG_LED_DATA_PIN
